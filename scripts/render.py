@@ -103,7 +103,12 @@ def resources(namespace, app_image, db_image, waf_image, include_waf=True):
                    policy('waf-to-app', {'matchLabels': {'app': 'waf'}}, policyTypes=['Egress'],
                           egress=[{'to': [{'podSelector': {'matchLabels': {'app': 'ops-app'}}}], 'ports': [{'port': 8080}]}]),
                    policy('waf-from-clients', {'matchLabels': {'app': 'waf'}}, policyTypes=['Ingress'],
-                          ingress=[{'from': [{'podSelector': {}}], 'ports': [{'port': 8080}]}])]
+                           ingress=[{'from': [{'podSelector': {}}], 'ports': [{'port': 8080}]}]),
+                   # The local client's positive control must also have explicit egress.
+                   # No direct app or database egress is granted to this client.
+                   policy('lab-client-to-waf', {'matchLabels': {'app': 'untrusted-probe'}}, policyTypes=['Egress'],
+                           egress=[{'to': [{'podSelector': {'matchLabels': {'app': 'waf'}}}],
+                                    'ports': [{'protocol': 'TCP', 'port': 8080}]}])]
     return result
 
 

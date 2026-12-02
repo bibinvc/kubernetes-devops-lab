@@ -10,6 +10,15 @@ No cloud account or paid service is used. This is a personal lab, not an employe
 
 The sections below describe the implementation and intended checks, not a claim that every scenario passed. No successful remote CI run is claimed.
 
+**Maintenance status — 2 December 2026 (AI-assisted):** static manifest review found that the
+intended lab-client-to-WAF path had destination ingress permission but no matching client egress
+permission under default deny. The manifest now includes a narrowly scoped egress rule for the
+synthetic lab-client label to the WAF service port only; no direct app/database exception is added.
+Four new static policy tests were included. All eight manifest tests (the existing four plus the new
+four) passed locally on Python 3.11.9, and both target and legacy resource lists rendered. This does
+not establish live CNI enforcement, a successful cluster run, rollout or recovery. The project
+remains work in progress, and the October evidence is preserved.
+
 ## Architecture
 
 ```mermaid
